@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
+import { SESSION_COOKIE as NAME } from "./query";
 
-const NAME = "session";
 const SEVEN_DAYS = 60 * 60 * 24 * 7;
 
 export const session = {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { movieQuery, safeNext } from "./query.ts";
+import { movieQuery, needsLogin, safeNext } from "./query.ts";
 
 test("safeNext keeps paths inside the site", () => {
   assert.equal(safeNext("/me"), "/me");
@@ -41,4 +41,11 @@ test("movieQuery takes the first value of a repeated condition", () => {
 
 test("movieQuery of nothing is empty", () => {
   assert.equal(movieQuery({}).toString(), "");
+});
+
+test("needsLogin marks my page and the post editor", () => {
+  for (const path of ["/me", "/me/anything", "/posts/3/edit"]) assert.equal(needsLogin(path), true, path);
+  for (const path of ["/", "/meow", "/movies/1", "/posts/3", "/posts/x/edit", "/login"]) {
+    assert.equal(needsLogin(path), false, path);
+  }
 });

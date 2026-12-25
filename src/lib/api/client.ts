@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { PATH_HEADER } from "@/lib/query";
 import { session } from "@/lib/session";
 import type { components } from "./schema";
 
@@ -22,9 +23,6 @@ type Init = {
   /** False for login and signup, and for calls inside `"use cache"`, which may not read cookies. */
   auth?: boolean;
 };
-
-/** Header the proxy sets so that a login redirect can come back to the page being drawn. */
-export const PATH_HEADER = "x-pathname";
 
 export async function apiFetch<T>(path: string, { method = "GET", body, auth = true }: Init = {}): Promise<T> {
   const base = process.env.API_URL;

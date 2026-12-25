@@ -20,3 +20,13 @@ export function movieQuery(searchParams: SearchParams): URLSearchParams {
   }
   return query;
 }
+
+/** Screens that make no sense without a login. The proxy only looks for the cookie; the API checks it. */
+export function needsLogin(pathname: string): boolean {
+  return /^\/me(\/|$)|^\/posts\/\d+\/edit$/.test(pathname);
+}
+
+export const SESSION_COOKIE = "session";
+
+/** Header the proxy sets so that a login redirect can come back to the page being drawn. */
+export const PATH_HEADER = "x-pathname";
