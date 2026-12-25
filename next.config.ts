@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The container image carries only what the server needs.
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

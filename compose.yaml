@@ -1,0 +1,49 @@
+# The whole site with one command: database, movie data, API and screens.
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: mymoviereport
+      # Example value for local runs only; override it anywhere reachable from a network.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mymoviereport}
+      POSTGRES_DB: mymoviereport
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mymoviereport"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Loads the movies and exits. Running it again changes nothing.
+  seed:
+    image: ghcr.io/myeonghan-nim/mymoviereport-api:latest
+    command: ["seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &api-environment
+      DATABASE_URL: postgres://mymoviereport:${POSTGRES_PASSWORD:-mymoviereport}@db:5432/mymoviereport
+      # Example value for local runs only; anyone who knows it can forge a login token.
+      JWT_SECRET: ${JWT_SECRET:-local-example-secret-change-before-real-use}
+
+  api:
+    image: ghcr.io/myeonghan-nim/mymoviereport-api:latest
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment: *api-environment
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    build: .
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:
