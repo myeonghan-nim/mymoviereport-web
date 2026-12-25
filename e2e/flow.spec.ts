@@ -57,3 +57,10 @@ test("the login screen sends a logged-in visitor home", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("no page lets another site put it in a frame", async ({ request }) => {
+  const headers = (await request.get("/")).headers();
+
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+});
