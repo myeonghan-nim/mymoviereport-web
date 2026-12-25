@@ -22,6 +22,13 @@ test("safeNext sends everything else home", () => {
   }
 });
 
+test("safeNext never lands on the address that logs out", () => {
+  for (const value of ["/session/expired", "/session/expired?next=/me", "/session/../session/expired", "/SESSION/expired"]) {
+    assert.equal(safeNext(value), "/", value);
+  }
+  assert.equal(safeNext("/sessions"), "/sessions");
+});
+
 test("movieQuery keeps only known, non-empty conditions", () => {
   const query = movieQuery({
     q: " 기생충 ",
