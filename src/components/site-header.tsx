@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logoutAction } from "@/app/actions/auth";
 import { getViewer } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/client";
 import { Logo } from "./logo";
 
 export function SiteHeader() {
@@ -27,7 +28,13 @@ export function SiteHeader() {
 }
 
 async function Account() {
-  const me = await getViewer();
+  // The header sits in the root layout, outside error.tsx: a failure here would replace the whole site
+  // with the framework's bare error page. The page below reports the outage instead.
+  const me = await getViewer().catch((error: unknown) => {
+    if (error instanceof ApiError) return undefined;
+    throw error;
+  });
+  if (me === undefined) return null;
   if (!me) {
     return (
       <>

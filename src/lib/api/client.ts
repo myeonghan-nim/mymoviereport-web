@@ -29,6 +29,7 @@ export async function apiFetch<T>(path: string, { method = "GET", body, auth = t
   if (!base) throw new Error("API_URL is not set");
 
   const token = auth ? await session.get() : undefined;
+  // An API that is down or hangs is reported like any other refusal, so a form keeps what was typed.
   const response = await fetch(base + path, {
     method,
     headers: {
@@ -36,6 +37,9 @@ export async function apiFetch<T>(path: string, { method = "GET", body, auth = t
       ...(token && { authorization: `Bearer ${token}` }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => {
+    throw new ApiError(503, "unavailable", "서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요");
   });
 
   if (response.ok) {
