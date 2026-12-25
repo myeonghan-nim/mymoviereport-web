@@ -18,7 +18,7 @@ export function Pagination({ page, perPage, total, hrefFor }: Props) {
   return (
     <nav aria-label="쪽 번호" className="mt-8 flex flex-wrap items-center justify-center gap-1">
       {page > 1 && (
-        <Link href={hrefFor(page - 1)} className={step}>
+        <Link href={hrefFor(Math.min(page - 1, last))} className={step}>
           이전
         </Link>
       )}

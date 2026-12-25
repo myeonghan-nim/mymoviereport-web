@@ -12,6 +12,7 @@ import { PostList } from "@/components/post-list";
 import { getViewer } from "@/lib/api/auth";
 import { getGenreStats, getMyPosts, getRecommendations } from "@/lib/api/me";
 import { formatDate } from "@/lib/format";
+import { pageParam } from "@/lib/query";
 
 export const metadata: Metadata = { title: "내 정보" };
 
@@ -27,7 +28,7 @@ async function Me({ searchParams }: Pick<PageProps<"/me">, "searchParams">) {
   const { page } = await searchParams;
   const [me, posts, stats, recommendations] = await Promise.all([
     getViewer(),
-    getMyPosts([page].flat()[0] ?? "1"),
+    getMyPosts(pageParam(page)),
     getGenreStats(),
     getRecommendations(),
   ]);

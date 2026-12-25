@@ -12,12 +12,13 @@ import { PostList } from "@/components/post-list";
 import { notFoundOn404 } from "@/lib/api/client";
 import { getMovie, listMoviePosts } from "@/lib/api/movies";
 import { releaseLabel, scoreLabel } from "@/lib/format";
+import { isId, pageParam } from "@/lib/query";
 
 type Props = PageProps<"/movies/[id]">;
 
 async function movieOr404(params: Props["params"]) {
   const { id } = await params;
-  const movie = /^\d+$/.test(id) ? await getMovie(id) : null;
+  const movie = isId(id) ? await getMovie(id) : null;
   return movie ?? notFound();
 }
 
@@ -96,9 +97,10 @@ async function Movie({ params }: Pick<Props, "params">) {
 
 async function MoviePosts({ params, searchParams }: Props) {
   const [{ id }, { page }] = await Promise.all([params, searchParams]);
-  const posts = await listMoviePosts(id, [page].flat()[0] ?? "1").catch(notFoundOn404);
+  if (!isId(id)) notFound();
+  const posts = await listMoviePosts(id, pageParam(page)).catch(notFoundOn404);
 
-  if (posts.items.length === 0) {
+  if (posts.total === 0) {
     return <EmptyState title="아직 감상문이 없습니다">이 영화를 봤다면 아래에서 첫 글을 남겨 보세요.</EmptyState>;
   }
   return (

@@ -95,7 +95,7 @@ async function Movies({ searchParams }: Pick<PageProps<"/movies">, "searchParams
         <EmptyState title="조건을 확인해 주세요">
           평점은 0에서 10 사이여야 하고, 최저 평점이 최고 평점보다 클 수 없습니다. {reset}
         </EmptyState>
-      ) : result.items.length === 0 ? (
+      ) : result.total === 0 ? (
         <EmptyState title="조건에 맞는 영화가 없습니다">{reset}</EmptyState>
       ) : (
         <>

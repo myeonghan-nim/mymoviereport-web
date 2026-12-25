@@ -22,7 +22,7 @@ export async function getLatestMovies() {
   return (await apiFetch<Schema<"Page_MovieSummary">>("/movies?sort=latest", { auth: false })).items;
 }
 
-/** `id` must already be digits: it is the cache key, and it comes from the address bar. */
+/** `id` must have passed `isId`: it is the cache key and the tag, and it comes from the address bar. */
 export async function getMovie(id: string) {
   "use cache";
   cacheLife("hours");

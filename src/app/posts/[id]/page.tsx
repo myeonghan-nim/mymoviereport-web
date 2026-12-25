@@ -11,6 +11,7 @@ import { getViewer } from "@/lib/api/auth";
 import { notFoundOn404 } from "@/lib/api/client";
 import { getPost } from "@/lib/api/posts";
 import { formatDate } from "@/lib/format";
+import { isId } from "@/lib/query";
 
 type Props = PageProps<"/posts/[id]">;
 
@@ -26,7 +27,7 @@ export default function PostPage({ params }: Props) {
 
 async function Post({ params }: Pick<Props, "params">) {
   const { id } = await params;
-  if (!/^\d+$/.test(id)) notFound();
+  if (!isId(id)) notFound();
   const [post, viewer] = await Promise.all([getPost(id).catch(notFoundOn404), getViewer()]);
 
   return (

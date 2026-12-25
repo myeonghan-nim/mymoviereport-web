@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { movieQuery, needsLogin, safeNext } from "./query.ts";
+import { isId, movieQuery, needsLogin, pageParam, safeNext } from "./query.ts";
 
 test("safeNext keeps paths inside the site", () => {
   assert.equal(safeNext("/me"), "/me");
@@ -47,5 +47,19 @@ test("needsLogin marks my page and the post editor", () => {
   for (const path of ["/me", "/me/anything", "/posts/3/edit"]) assert.equal(needsLogin(path), true, path);
   for (const path of ["/", "/meow", "/movies/1", "/posts/3", "/posts/x/edit", "/login"]) {
     assert.equal(needsLogin(path), false, path);
+  }
+});
+
+test("pageParam falls back to the first page for anything the API would refuse", () => {
+  assert.equal(pageParam("3"), "3");
+  for (const value of ["abc", "0", "-1", "1.5", "", "99999999999", undefined, ["2", "3"]]) {
+    assert.equal(pageParam(value), "1", JSON.stringify(value));
+  }
+});
+
+test("isId accepts only a plain positive number", () => {
+  for (const value of ["1", "42", "999999"]) assert.equal(isId(value), true, value);
+  for (const value of ["01", "0", "-1", "1.5", "abc", "../me", "1/../2", "", "12345678901234567890"]) {
+    assert.equal(isId(value), false, value);
   }
 });

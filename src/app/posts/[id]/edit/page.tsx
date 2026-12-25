@@ -7,6 +7,7 @@ import { PostForm } from "@/components/post-form";
 import { getViewer } from "@/lib/api/auth";
 import { notFoundOn404 } from "@/lib/api/client";
 import { getPost } from "@/lib/api/posts";
+import { isId } from "@/lib/query";
 
 type Props = PageProps<"/posts/[id]/edit">;
 
@@ -25,7 +26,7 @@ export default function EditPostPage({ params }: Props) {
 
 async function Editor({ params }: Pick<Props, "params">) {
   const { id } = await params;
-  if (!/^\d+$/.test(id)) notFound();
+  if (!isId(id)) notFound();
   const [post, viewer] = await Promise.all([getPost(id).catch(notFoundOn404), getViewer()]);
   // Only hides the form; the API refuses the save itself if someone else sends it.
   if (post.author.id !== viewer?.id) notFound();
