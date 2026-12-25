@@ -14,7 +14,7 @@ export function getRecommendations() {
 }
 
 export function changePassword(body: Schema<"ChangePasswordRequest">) {
-  return apiFetch<void>("/me/password", { method: "PUT", body });
+  return apiFetch<Schema<"TokenResponse">>("/me/password", { method: "PUT", body });
 }
 
 export function deleteMe() {

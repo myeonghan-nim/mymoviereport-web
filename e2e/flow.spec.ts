@@ -64,3 +64,17 @@ test("no page lets another site put it in a frame", async ({ request }) => {
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["x-frame-options"]).toBe("DENY");
 });
+
+test("changing the password keeps this browser logged in", async ({ page }) => {
+  await signUp(page, "pass");
+  await page.goto("/me");
+  await page.getByLabel("지금 비밀번호").fill(PASSWORD);
+  await page.getByLabel("새 비밀번호").fill("flow-check-5678");
+
+  await page.getByRole("button", { name: "비밀번호 바꾸기" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("비밀번호를 바꿨습니다");
+  // The API ended the token this browser had; only the new one opens this page.
+  await page.goto("/me");
+  await expect(page.getByRole("heading", { name: "내 감상문 0편" })).toBeVisible();
+});

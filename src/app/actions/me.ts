@@ -9,15 +9,18 @@ import { session } from "@/lib/session";
 export type AccountState = { message?: string; done?: boolean };
 
 export async function changePasswordAction(_: AccountState, formData: FormData): Promise<AccountState> {
+  let token: string;
   try {
-    await changePassword({
+    ({ token } = await changePassword({
       current_password: String(formData.get("current_password") ?? ""),
       new_password: String(formData.get("new_password") ?? ""),
-    });
+    }));
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return { message: error.message };
   }
+  // The API ended every earlier token, the one in this browser's cookie included.
+  await session.set(token);
   return { message: "비밀번호를 바꿨습니다", done: true };
 }
 
