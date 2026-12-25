@@ -5,3 +5,7 @@
 node_modules
 docs
 .env*
+e2e
+playwright.config.ts
+test-results
+playwright-report
