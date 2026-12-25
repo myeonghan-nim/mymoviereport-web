@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { session } from "@/lib/session";
 import type { components } from "./schema";
 
@@ -52,4 +52,10 @@ export async function apiFetch<T>(path: string, { method = "GET", body, auth = t
 
   const error: Schema<"ErrorResponse">["error"] | undefined = (await response.json().catch(() => null))?.error;
   throw new ApiError(response.status, error?.code ?? "internal", error?.message ?? "요청을 처리하지 못했습니다");
+}
+
+/** For `.catch()`: a 404 from the API becomes this site's not-found screen. */
+export function notFoundOn404(error: unknown): never {
+  if (error instanceof ApiError && error.status === 404) notFound();
+  throw error;
 }
