@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isId, movieQuery, needsLogin, pageParam, safeNext } from "./query.ts";
+import { guestOnly, isId, movieQuery, needsLogin, pageParam, safeNext } from "./query.ts";
 
 test("safeNext keeps paths inside the site", () => {
   assert.equal(safeNext("/me"), "/me");
@@ -62,4 +62,9 @@ test("isId accepts only a plain positive number", () => {
   for (const value of ["01", "0", "-1", "1.5", "abc", "../me", "1/../2", "", "12345678901234567890"]) {
     assert.equal(isId(value), false, value);
   }
+});
+
+test("guestOnly marks the login and signup screens", () => {
+  for (const path of ["/login", "/signup"]) assert.equal(guestOnly(path), true, path);
+  for (const path of ["/", "/me", "/login/x", "/signups", "/session/expired"]) assert.equal(guestOnly(path), false, path);
 });

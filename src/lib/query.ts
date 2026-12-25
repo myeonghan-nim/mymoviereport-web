@@ -36,6 +36,11 @@ export function needsLogin(pathname: string): boolean {
   return /^\/me(\/|$)|^\/posts\/\d+\/edit$/.test(pathname);
 }
 
+/** Screens for visitors who are not logged in yet. */
+export function guestOnly(pathname: string): boolean {
+  return pathname === "/login" || pathname === "/signup";
+}
+
 export const SESSION_COOKIE = "session";
 
 /** Header the proxy sets so that a login redirect can come back to the page being drawn. */

@@ -1,4 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const PASSWORD = "flow-check-1234";
+
+async function signUp(page: Page, prefix: string) {
+  const username = `${prefix}_${Date.now().toString(36)}`;
+  await page.goto("/signup");
+  await page.getByLabel("아이디").fill(username);
+  await page.getByLabel("비밀번호").fill(PASSWORD);
+  await page.getByRole("button", { name: "가입" }).click();
+  await expect(page.getByRole("link", { name: username })).toBeVisible();
+  return username;
+}
 
 test("a new visitor signs up, logs in, writes a post and finds it on the home page", async ({ page }) => {
   const username = `flow_${Date.now().toString(36)}`;
@@ -36,4 +48,12 @@ test("a new visitor signs up, logs in, writes a post and finds it on the home pa
   await page.goto("/me");
   await expect(page.getByRole("heading", { name: "내 감상문 1편" })).toBeVisible();
   await expect(page.getByRole("region", { name: "볼 만한 영화" }).getByRole("link").first()).toBeVisible();
+});
+
+test("the login screen sends a logged-in visitor home", async ({ page }) => {
+  await signUp(page, "home");
+
+  await page.goto("/login");
+
+  await expect(page).toHaveURL(/\/$/);
 });
