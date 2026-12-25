@@ -1,0 +1,55 @@
+import "server-only";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { session } from "@/lib/session";
+import type { components } from "./schema";
+
+export type Schema<K extends keyof components["schemas"]> = components["schemas"][K];
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+type Init = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  body?: unknown;
+  /** False for login and signup, and for calls inside `"use cache"`, which may not read cookies. */
+  auth?: boolean;
+};
+
+/** Header the proxy sets so that a login redirect can come back to the page being drawn. */
+export const PATH_HEADER = "x-pathname";
+
+export async function apiFetch<T>(path: string, { method = "GET", body, auth = true }: Init = {}): Promise<T> {
+  const base = process.env.API_URL;
+  if (!base) throw new Error("API_URL is not set");
+
+  const token = auth ? await session.get() : undefined;
+  const response = await fetch(base + path, {
+    method,
+    headers: {
+      ...(body !== undefined && { "content-type": "application/json" }),
+      ...(token && { authorization: `Bearer ${token}` }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (response.ok) {
+    return (response.status === 204 ? undefined : await response.json()) as T;
+  }
+
+  if (response.status === 401 && auth) {
+    const next = encodeURIComponent((await headers()).get(PATH_HEADER) ?? "/");
+    // A server component cannot delete a cookie, so a stale token is cleared by a route handler.
+    redirect(token ? `/session/expired?next=${next}` : `/login?next=${next}`);
+  }
+
+  const error: Schema<"ErrorResponse">["error"] | undefined = (await response.json().catch(() => null))?.error;
+  throw new ApiError(response.status, error?.code ?? "internal", error?.message ?? "요청을 처리하지 못했습니다");
+}
