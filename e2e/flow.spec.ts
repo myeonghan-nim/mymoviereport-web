@@ -35,4 +35,5 @@ test("a new visitor signs up, logs in, writes a post and finds it on the home pa
 
   await page.goto("/me");
   await expect(page.getByRole("heading", { name: "내 감상문 1편" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "볼 만한 영화" }).getByRole("link").first()).toBeVisible();
 });
