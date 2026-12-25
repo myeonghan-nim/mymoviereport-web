@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { stubTint } from "@/components/post-card";
-import { DeletePost } from "@/components/delete-post";
+import { ConfirmAction } from "@/components/confirm-action";
 import { Poster } from "@/components/poster";
 import { deletePostAction } from "@/app/actions/posts";
 import { getViewer } from "@/lib/api/auth";
@@ -68,7 +68,12 @@ async function Post({ params }: Pick<Props, "params">) {
           <Link href={`/posts/${post.id}/edit`} className="btn-quiet py-1">
             고치기
           </Link>
-          <DeletePost action={deletePostAction.bind(null, post.id)} />
+          <ConfirmAction
+            action={deletePostAction.bind(null, post.id)}
+            label="지우기"
+            warning="지운 감상문은 되돌릴 수 없습니다."
+            confirm="감상문 지우기"
+          />
         </div>
       )}
 

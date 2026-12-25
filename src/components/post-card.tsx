@@ -24,7 +24,7 @@ export function PostCard({ post }: { post: Schema<"PostResponse"> }) {
           <h3 className="line-clamp-2 font-display text-xl leading-tight font-normal break-keep group-hover:text-seat">
             {post.title}
           </h3>
-          <p className="mt-auto flex items-center gap-2 pt-1 text-sm leading-tight text-ink-soft">
+          <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm leading-tight text-ink-soft">
             <Avatar username={post.author.username} />
             <span className="truncate">{post.author.username}</span>
             <time dateTime={post.created_at} className="shrink-0">
