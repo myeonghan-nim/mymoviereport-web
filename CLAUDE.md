@@ -26,7 +26,7 @@ npm run build
 
 Pages need the API: `docker compose up -d --build` brings up the whole site, or run the API from the `mymoviereport-api` repository and set `API_URL`.
 
-After a change to a screen that the flow check walks through (signup, login, writing a post, home, `/me`), also run `npm run test:e2e` against the composed site.
+After a change to a screen that the flow check walks through (signup, login, writing a post, home, `/me` with its password change and withdrawal) or to the response headers, also run `npm run test:e2e` against the composed site.
 
 ## Rules
 
