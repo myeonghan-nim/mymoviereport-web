@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { stubTint } from "@/components/post-card";
+import { DeletePost } from "@/components/delete-post";
 import { Poster } from "@/components/poster";
+import { deletePostAction } from "@/app/actions/posts";
+import { getViewer } from "@/lib/api/auth";
 import { notFoundOn404 } from "@/lib/api/client";
 import { getPost } from "@/lib/api/posts";
 import { formatDate } from "@/lib/format";
@@ -24,7 +27,7 @@ export default function PostPage({ params }: Props) {
 async function Post({ params }: Pick<Props, "params">) {
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();
-  const post = await getPost(id).catch(notFoundOn404);
+  const [post, viewer] = await Promise.all([getPost(id).catch(notFoundOn404), getViewer()]);
 
   return (
     <article className="mx-auto max-w-[44rem]">
@@ -59,6 +62,15 @@ async function Post({ params }: Pick<Props, "params">) {
       </header>
 
       <p className="mt-8 text-lg break-words whitespace-pre-wrap">{post.content}</p>
+
+      {viewer?.id === post.author.id && (
+        <div className="mt-8 flex justify-end gap-2 border-t border-line pt-4">
+          <Link href={`/posts/${post.id}/edit`} className="btn-quiet py-1">
+            고치기
+          </Link>
+          <DeletePost action={deletePostAction.bind(null, post.id)} />
+        </div>
+      )}
 
     </article>
   );

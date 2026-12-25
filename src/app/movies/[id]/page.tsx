@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import Link from "next/link";
+import { createPostAction } from "@/app/actions/posts";
 import { EmptyState } from "@/components/empty-state";
+import { PostForm } from "@/components/post-form";
+import { getViewer } from "@/lib/api/auth";
 import { Pagination } from "@/components/pagination";
 import { Poster } from "@/components/poster";
 import { PostList } from "@/components/post-list";
@@ -31,6 +35,14 @@ export default function MoviePage({ params, searchParams }: Props) {
         </h2>
         <Suspense fallback={<p className="text-ink-soft">불러오는 중입니다.</p>}>
           <MoviePosts params={params} searchParams={searchParams} />
+        </Suspense>
+      </section>
+      <section aria-labelledby="write-post" className="mt-12 max-w-[44rem]">
+        <h2 id="write-post" className="heading mb-4">
+          감상문 쓰기
+        </h2>
+        <Suspense>
+          <WritePost params={params} />
         </Suspense>
       </section>
     </Suspense>
@@ -87,7 +99,7 @@ async function MoviePosts({ params, searchParams }: Props) {
   const posts = await listMoviePosts(id, [page].flat()[0] ?? "1").catch(notFoundOn404);
 
   if (posts.items.length === 0) {
-    return <EmptyState title="아직 감상문이 없습니다">이 영화를 봤다면 첫 글을 남겨 보세요.</EmptyState>;
+    return <EmptyState title="아직 감상문이 없습니다">이 영화를 봤다면 아래에서 첫 글을 남겨 보세요.</EmptyState>;
   }
   return (
     <>
@@ -100,4 +112,19 @@ async function MoviePosts({ params, searchParams }: Props) {
       />
     </>
   );
+}
+
+async function WritePost({ params }: Pick<Props, "params">) {
+  const [movie, viewer] = await Promise.all([movieOr404(params), getViewer()]);
+  if (!viewer) {
+    return (
+      <p>
+        <Link href={`/login?next=/movies/${movie.id}`} className="underline underline-offset-4 hover:text-seat">
+          로그인
+        </Link>
+        하면 이 영화의 감상문을 쓸 수 있습니다.
+      </p>
+    );
+  }
+  return <PostForm action={createPostAction.bind(null, movie.id)} submit="감상문 올리기" />;
 }

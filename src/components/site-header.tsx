@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { logoutAction } from "@/app/actions/auth";
-import { getMe } from "@/lib/api/auth";
-import { session } from "@/lib/session";
+import { getViewer } from "@/lib/api/auth";
 import { Logo } from "./logo";
 
 export function SiteHeader() {
@@ -28,7 +27,8 @@ export function SiteHeader() {
 }
 
 async function Account() {
-  if (!(await session.get())) {
+  const me = await getViewer();
+  if (!me) {
     return (
       <>
         <Link href="/login" className="hover:text-seat">
@@ -41,7 +41,6 @@ async function Account() {
     );
   }
 
-  const me = await getMe();
   return (
     <>
       <Link href="/me" className="truncate hover:text-seat">
