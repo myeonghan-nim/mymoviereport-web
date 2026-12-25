@@ -26,7 +26,8 @@ export async function getLatestMovies() {
 export async function getMovie(id: string) {
   "use cache";
   cacheLife("hours");
-  cacheTag(`movie:${id}`);
+  // "movies" is for a withdrawal, which changes the numbers of every movie the visitor wrote about.
+  cacheTag(`movie:${id}`, "movies");
   try {
     return await apiFetch<Schema<"MovieDetail">>(`/movies/${id}`, { auth: false });
   } catch (error) {

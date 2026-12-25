@@ -78,3 +78,28 @@ test("changing the password keeps this browser logged in", async ({ page }) => {
   await page.goto("/me");
   await expect(page.getByRole("heading", { name: "내 감상문 0편" })).toBeVisible();
 });
+
+test("withdrawing takes the visitor's post out of the movie's count at once", async ({ page }) => {
+  await signUp(page, "bye");
+  await page.goto("/movies");
+  await page.locator('main a[href^="/movies/"]').first().click();
+  const form = page.getByRole("region", { name: "감상문 쓰기" });
+  await expect(form).toBeVisible();
+  const movie = page.url();
+  const count = page.getByText(/감상문 \d+편의 평균/).filter({ visible: true });
+  const before = Number((await count.textContent())!.match(/\d+/)![0]);
+  await form.getByLabel("제목").fill("탈퇴 검사");
+  await form.getByLabel("점수").selectOption("7");
+  await form.getByRole("button", { name: "감상문 올리기" }).click();
+  await expect(page).toHaveURL(/\/posts\/\d+$/);
+  await page.goto(movie);
+  await expect(count).toHaveText(`감상문 ${before + 1}편의 평균`);
+
+  await page.goto("/me");
+  await page.getByText("탈퇴", { exact: true }).click();
+  await page.getByRole("button", { name: "탈퇴하고 모두 지우기" }).click();
+  await expect(page.getByRole("link", { name: "로그인" })).toBeVisible();
+
+  await page.goto(movie);
+  await expect(count).toHaveText(`감상문 ${before}편의 평균`);
+});
