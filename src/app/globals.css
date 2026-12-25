@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-sign), var(--font-body), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-paper: #f2f3f7;
+  --color-card: #ffffff;
+  --color-ink: #1b2140;
+  --color-ink-soft: #565d7c;
+  --color-line: #cdd2e0;
+  --color-seat: #2f4bd8;
+  --color-stamp: #d42a48;
+  --color-stub-pink: #f9d3dc;
+  --color-stub-yellow: #f6e6a8;
+  --color-stub-mint: #c6e8db;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-seat);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[70rem] px-5;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md bg-ink px-4 py-2 font-medium text-paper hover:bg-seat disabled:opacity-50;
+  }
+
+  .btn-quiet {
+    @apply inline-flex items-center justify-center rounded-md border border-line bg-card px-4 py-2 font-medium hover:border-ink;
+  }
+
+  .field {
+    @apply w-full rounded-md border border-line bg-card px-3 py-2 placeholder:text-ink-soft/70;
+  }
+
+  .heading {
+    @apply font-display text-2xl leading-tight font-normal;
+  }
+
+  /* A ticket: two notches punched where the stub tears off. */
+  .ticket {
+    --tear: calc(100% - 5.5rem);
+    mask:
+      radial-gradient(circle 7px at var(--tear) 0, transparent 97%, black),
+      radial-gradient(circle 7px at var(--tear) 100%, transparent 97%, black);
+    mask-composite: intersect;
+  }
 }
