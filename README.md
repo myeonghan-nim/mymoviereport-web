@@ -10,13 +10,26 @@
 | 언어 | TypeScript |
 | 스타일 | Tailwind CSS 4 |
 | API 타입 | openapi-typescript로 API의 OpenAPI 문서에서 생성 |
-| 테스트 | Node 내장 테스트 러너 |
+| 테스트 | Node 내장 테스트 러너, Playwright 흐름 검사 |
 
 브라우저는 이 서버만 봅니다.
 서버 컴포넌트가 API를 불러 화면을 그리고, 바꾸는 동작은 서버 액션이 합니다.
 로그인 토큰은 `httpOnly` 쿠키에만 있어서 브라우저 스크립트가 읽을 수 없습니다.
 
 ## 화면
+
+![홈](docs/screenshots/home.jpg)
+
+| 영화 상세 | 감상문 |
+| --- | --- |
+| ![영화 상세](docs/screenshots/movie.jpg) | ![감상문](docs/screenshots/post.jpg) |
+
+| 영화 목록 | 내 정보 |
+| --- | --- |
+| ![영화 목록](docs/screenshots/movies.jpg) | ![내 정보](docs/screenshots/me.jpg) |
+
+캡처에 보이는 계정과 감상문은 캡처를 찍으려고 로컬 DB에 넣은 것입니다.
+레포에는 예시 계정이나 예시 글이 없습니다.
 
 | 주소 | 내용 |
 | --- | --- |
@@ -69,8 +82,16 @@ npm test
 npm run build
 ```
 
+가입, 로그인, 감상문 쓰기, 홈에 보이기까지의 흐름은 브라우저로 확인합니다.
+위의 compose로 전체를 띄운 뒤에 돌립니다.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
 API의 경로나 응답이 바뀌면 API 레포의 `openapi.json`을 `openapi/openapi.json`에 복사하고 `npm run gen:api`를 돌립니다.
-CI는 생성된 타입이 커밋된 것과 같은지도 확인합니다.
+CI는 생성된 타입이 커밋된 것과 같은지 확인하고, 전체를 띄워 흐름 검사도 돌립니다.
 
 ## 코드 읽는 순서
 
