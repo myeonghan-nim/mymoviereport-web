@@ -29,7 +29,7 @@ export async function withdrawAction(): Promise<AccountState> {
     return { message: error.message };
   }
   await session.clear();
-  // shortcut: the posts went with the account, but each movie's cached count and average stay up to an hour; tag them when that matters.
+  // shortcut: the posts went with the account, but each movie's cached count and average stay until that cache refreshes (about an hour, a day at most); tag them when that matters.
   updateTag("posts");
   redirect("/");
 }
