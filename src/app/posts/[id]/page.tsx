@@ -63,6 +63,16 @@ async function Post({ params }: Pick<Props, "params">) {
 
       <p className="mt-8 text-lg break-words whitespace-pre-wrap">{post.content}</p>
 
+      {post.hashtags.length > 0 && (
+        <ul aria-label="해시태그" className="mt-8 flex flex-wrap gap-2 text-sm">
+          {post.hashtags.map((tag) => (
+            <li key={tag} className="rounded-full border border-line bg-card px-3 py-0.5">
+              #{tag}
+            </li>
+          ))}
+        </ul>
+      )}
+
       {viewer?.id === post.author.id && (
         <div className="mt-8 flex justify-end gap-2 border-t border-line pt-4">
           <Link href={`/posts/${post.id}/edit`} className="btn-quiet py-1">
