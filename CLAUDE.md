@@ -1,6 +1,6 @@
 # mymoviereport-web
 
-Next.js screens for mymoviereport. This file is self-contained: it does not depend on rules outside this repository.
+Next.js screens for mymoviereport. Self-contained: no dependency on rules outside this repository.
 
 @AGENTS.md
 
@@ -24,25 +24,25 @@ npm test
 npm run build
 ```
 
-Pages need the API: `docker compose up -d --build` brings up the whole site, or run the API from the `mymoviereport-api` repository and set `API_URL`.
+Pages need the API: `docker compose up -d --build` for the whole site, or the API run from the `mymoviereport-api` repository with `API_URL` set.
 
-After a change to a screen that the flow check walks through (signup, login, writing a post, home, `/me` with its password change and withdrawal) or to the response headers, also run `npm run test:e2e` against the composed site.
+Changed a screen the flow check walks through (signup, login, writing a post, home, `/me` with its password change and withdrawal) or the response headers: also `npm run test:e2e` against the composed site.
 
 ## Rules
 
-- Write the failing test first, watch it fail, then implement. Pure functions are tested with `node --test`.
-- Do not write Next.js calls from memory. Read the installed version's docs in `node_modules/next/dist/docs/` first.
-- Code that calls the API runs only on the server (`server-only`). The browser never sees the token; it lives in the `httpOnly` cookie `session`.
-- API types come only from `src/lib/api/schema.d.ts`. After the API contract changes copy its `openapi.json` here and run `npm run gen:api`.
-- Authorization is the API's job. A server action passes the API's 401, 403 and 404 on to the screen.
+- Failing test first, watch it fail, then implement. Pure functions: `node --test`.
+- API-calling code: server only (`server-only`). The browser never sees the token; it lives in the `httpOnly` cookie `session`.
+- API types: only from `src/lib/api/schema.d.ts`. API contract changed: copy its `openapi.json` here, run `npm run gen:api`.
+- Authorization: the API's job. A server action passes the API's 401, 403 and 404 on to the screen.
 - No library for charts, ratings, forms, state or fetching.
-- Screen text is Korean. No sample accounts or sample posts.
-- Configuration comes only from environment variables. No secret value enters the repository.
-- Comment only what the code cannot show: a reason, an invariant, a risk.
-- Do not look at or copy code or assets from the original front-end repository.
+- Screen text: Korean. No sample accounts or sample posts.
+- Configuration: environment variables only. No secret value in the repository.
+- Comments: only what code cannot show (reason, invariant, risk).
+- Original front-end repository: never look at or copy its code or assets.
 
 ## Working agreement
 
-- Replies and documents are in Korean. Code, identifiers and commit messages are in English.
-- Commit messages: one line `<type>: <message>` plus the `Co-Authored-By` trailer. One commit carries one meaning. Show the commit groups as a table before committing.
-- Commit directly to `main`. Local commits need no further approval; pushing does.
+- Replies, documents: Korean. Code, identifiers, commit messages, Claude files (this file, `.claude/`): English.
+- Claude files: noun phrases, full sentence where shortening could change the meaning; no history.
+- Commit message: one line `<type>: <message>` plus `Co-Authored-By` trailer. One commit, one meaning. Table of commit groups before committing.
+- Commit directly to `main`. Local commits: no further approval; pushing: approval needed.
